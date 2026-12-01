@@ -255,7 +255,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             RunLoop.main.add(timer, forMode: .common)
             bellTimer = timer
         }
-        let screen = NSScreen.main!
+        // NSScreen.main is the screen with keyboard focus, which can be a secondary
+        // display; screens.first is the primary (menu bar) display. Position relative
+        // to its frame origin so the window lands on the screen it was sized for.
+        let screen = NSScreen.screens.first ?? NSScreen.main!
+        let screenOrigin = screen.frame.origin
         let screenWidth = screen.frame.width
         let screenHeight = screen.frame.height
 
@@ -348,8 +352,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let contentSize = NSSize(width: windowWidth, height: windowHeight)
 
         let origin = NSPoint(
-            x: showSheet ? 0 : (screenWidth - bannerWidth) / 2,
-            y: showSheet ? -menuBarHeight : (screenHeight - bannerHeight) / 2
+            x: screenOrigin.x + (showSheet ? 0 : (screenWidth - bannerWidth) / 2),
+            y: screenOrigin.y + (showSheet ? -menuBarHeight : (screenHeight - bannerHeight) / 2)
         )
 
         window = NSWindow(
